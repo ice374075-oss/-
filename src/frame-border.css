@@ -1,0 +1,100 @@
+@property --frame-phase {
+  syntax: '<angle>';
+  inherits: true;
+  initial-value: 0deg;
+}
+@property --frame-trace {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 180deg;
+}
+
+.frame-border {
+  --frame-radius: 16px;
+  --frame-depth: 100px;
+  --frame-offset: 0s;
+  position: relative;
+  isolation: isolate;
+  border-radius: var(--frame-radius);
+  background: #0e0e12;
+}
+.frame-light {
+  --frame-play: paused;
+  --frame-ramp: conic-gradient(from var(--frame-phase) in oklch,
+    #ff9ffc, #b45aff 19%, #5227ff 40%, #762dff 58%, #de67ff 79%, #ff9ffc);
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  overflow: hidden;
+  pointer-events: none;
+  mask-image: conic-gradient(black var(--frame-trace), transparent var(--frame-trace)
+    calc(360deg - var(--frame-trace)), black calc(360deg - var(--frame-trace)));
+  animation: frame-draw .95s cubic-bezier(.35,.05,.22,1) backwards, frame-flow 26s var(--frame-offset) linear infinite;
+  animation-play-state: var(--frame-play);
+}
+
+/* Keep the one-pixel edge separate from the soft colour fading into the panel. */
+.frame-light::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(#ffffff40, #ffffff40), var(--frame-ramp);
+  mask: linear-gradient(black, black) content-box, linear-gradient(black, black);
+  mask-composite: exclude;
+}
+.frame-haze {
+  --falloff: #0009 0, #0005 5%, #0002 16%, #0001 40%, transparent 100%;
+  position: absolute;
+  inset: 0;
+  background: var(--frame-ramp);
+  mask-image: linear-gradient(to bottom, var(--falloff)), linear-gradient(to top, var(--falloff)),
+    linear-gradient(to right, var(--falloff)), linear-gradient(to left, var(--falloff));
+  mask-position: top, bottom, left, right;
+  mask-size: 100% var(--frame-depth), 100% var(--frame-depth), var(--frame-depth) 100%, var(--frame-depth) 100%;
+  mask-repeat: no-repeat;
+  opacity: .62;
+  animation: frame-bloom .75s .4s backwards;
+  animation-play-state: var(--frame-play);
+}
+.frame-swell, .frame-pulse {
+  position: absolute;
+  top: 0;
+  left: 0;
+  offset-path: inset(0 round var(--frame-radius));
+  offset-anchor: center;
+  width: clamp(130px, 49%, 380px);
+  height: var(--frame-depth);
+  background:
+    radial-gradient(ellipse 45% 3% at center, #fff9, transparent),
+    radial-gradient(ellipse 50% 20% at center, #d077ff52, transparent),
+    radial-gradient(ellipse closest-side, #aa48fa35, transparent);
+  mix-blend-mode: screen;
+}
+.frame-swell {
+  animation: frame-drift 16s var(--frame-offset) linear infinite, frame-bloom .9s .45s backwards;
+  animation-play-state: var(--frame-play);
+}
+.frame-swell:nth-child(3) { width: 34%; animation-delay: calc(var(--frame-offset) - 6s), .45s; animation-duration: 19s, .9s; }
+.frame-swell:nth-child(4) { width: 54%; animation-delay: calc(var(--frame-offset) - 15s), .45s; animation-duration: 23s, .9s; }
+.frame-pulse {
+  width: clamp(100px, 42%, 300px);
+  background:
+    radial-gradient(ellipse 50% 5% at center, white, transparent),
+    radial-gradient(ellipse 50% 23% at center, #ffbaffb0, transparent),
+    radial-gradient(ellipse closest-side, #ab53ff70, transparent);
+}
+
+@keyframes frame-draw { from { --frame-trace: 0deg; } }
+@keyframes frame-flow { to { --frame-phase: 360deg; } }
+@keyframes frame-drift { to { offset-distance: 100%; } }
+@keyframes frame-bloom { from { opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .frame-light, .frame-haze, .frame-swell { animation: none; }
+  .frame-swell:nth-child(2) { offset-distance: 12%; }
+  .frame-swell:nth-child(3) { offset-distance: 46%; }
+  .frame-swell:nth-child(4) { offset-distance: 75%; }
+}

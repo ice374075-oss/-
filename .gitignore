@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.sites-runtime/
+.pnpm-store/
+.vite/
+*.log
+.env
+.env.*
+!.env.example
+.openai/
+.DS_Store
+Thumbs.db

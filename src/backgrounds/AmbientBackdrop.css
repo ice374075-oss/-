@@ -1,0 +1,58 @@
+/* Enter with the profile, then keep one continuous background under the remaining sections. */
+.ambient-backdrop {
+  position: sticky;
+  top: 0;
+  z-index: -1;
+  height: 100vh;
+  height: 100dvh;
+  margin-bottom: -100vh;
+  margin-bottom: -100dvh;
+  overflow: hidden;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 60% 29% at 73% 0%, #5328a03b, transparent),
+    radial-gradient(ellipse 52% 31% at 17% 104%, #31448563, transparent),
+    #05050b;
+}
+
+/* Only move the two soft light fields. The fine grain stays still. */
+.ambient-backdrop::before, .ambient-backdrop::after {
+  content: '';
+  position: absolute;
+  inset-inline: -15%;
+  height: 68%;
+}
+.ambient-backdrop::before {
+  top: -14%;
+  transform-origin: 58% 20%;
+  background:
+    radial-gradient(ellipse 28% 74% at 56% 18%, #aa54ed91, #773ac56b 27%, #51209830 58%, transparent 96%),
+    radial-gradient(ellipse 35% 43% at 83% 18%, #674ada80, #5230a73d 47%, transparent 99%);
+}
+.ambient-backdrop::after {
+  bottom: -14%;
+  transform-origin: 39% 80%;
+  background:
+    radial-gradient(ellipse 23% 65% at 42% 84%, #98b7f297, #6388ce66 30%, #3658a532 57%, transparent 96%),
+    radial-gradient(ellipse 38% 41% at 10% 83%, #789ef29e, #4e6fbe6b 35%, #3b378829 68%, transparent);
+}
+.ambient-grain {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  opacity: .05;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ambient-backdrop::before { animation: violet-drift 18s ease-in-out -7s infinite alternate; }
+  .ambient-backdrop::after { animation: blue-drift 23s ease-in-out -11s infinite alternate; }
+  .ambient-backdrop::before, .ambient-backdrop::after { animation-play-state: var(--ambient-play, paused); }
+}
+@keyframes violet-drift {
+  from { transform: translate(-7%, -3%) rotate(-3deg) scaleY(.94); opacity: .8; }
+  to { transform: translate(7%, 3%) rotate(3deg) scale(1.06, 1.1); }
+}
+@keyframes blue-drift {
+  from { transform: translate(7%, 1%) rotate(3deg) scaleY(1.08); opacity: .86; }
+  to { transform: translate(-6%, -3%) rotate(-3deg) scale(1.06, .94); }
+}
