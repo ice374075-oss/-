@@ -7,7 +7,7 @@
 使用 Node.js 22.12 或更高版本和 pnpm 11.25.0。在仓库根目录运行以下命令。
 
 ```sh
-pnpm install --frozen-lockfile
+pnpm install --frozen-lockfile --ignore-scripts
 pnpm dev
 ```
 
